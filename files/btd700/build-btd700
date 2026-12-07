@@ -1,0 +1,27 @@
+#!/bin/sh
+# Managed by t2-mac-kde (btd700). Build the BTD 700 tools as the user:
+#   build-btd700 <source dir>    no-op when the stamp matches (hidapi version + sources)
+# Output: ~/.local/bin/btd700d, btd700mon, btd700mode, btd700_example.
+set -eu
+src=$(realpath "$1")
+out="$HOME/.local/bin"
+bins="btd700d btd700mon btd700mode btd700_example"
+hv=$(dpkg-query -W -f='${Version}' libhidapi-dev)
+stamp="libhidapi-dev=$hv src=$(cd "$src" && cat CMakeLists.txt example.cpp src/* include/btd700/* daemon/btd700d.c tools/* | sha256sum | cut -d' ' -f1)"
+ok=1
+for b in $bins; do [ -x "$out/$b" ] || ok=0; done
+if [ "$ok" = 1 ] && [ "$(cat "$src/.stamp" 2>/dev/null)" = "$stamp" ]; then
+  echo "btd700: up to date ($stamp)"
+  exit 0
+fi
+t=$(mktemp -d)
+trap 'rm -rf "$t"' EXIT
+{ cmake -S "$src" -B "$t" -DCMAKE_BUILD_TYPE=Release && cmake --build "$t" -j"$(nproc)"; } >"$t/build.log" 2>&1 \
+  || { tail -n 30 "$t/build.log" >&2; exit 1; }
+mkdir -p "$out"
+for b in $bins; do
+  install -m 755 "$t/$b" "$out/.$b.new"
+  mv -f "$out/.$b.new" "$out/$b"
+done
+echo "$stamp" > "$src/.stamp"
+echo "btd700: built ($stamp)"

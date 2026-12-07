@@ -9,7 +9,7 @@ A map of everything under `docs/`. Start with the README, then pick the area you
 | [coming-from-macos.md](coming-from-macos.md) | The macOS app or habit you had, and what replaces it here |
 | [desktop.md](desktop.md) | Hyprland session, Waybar, keys, display, idle and lock, living next to KDE |
 | [power.md](power.md) | Turbo, power profiles, battery charge limit, GPU modes, power tuning |
-| [audio.md](audio.md) | EasyEffects headphone presets, music headphones, speaker DSP |
+| [audio.md](audio.md) | EasyEffects headphone presets, music headphones, speaker DSP, Sennheiser BTD 700 dongle |
 | [developer-tools.md](developer-tools.md) | Shell, compilers, Node, Python, containers, VMs, Nix |
 | [apps.md](apps.md) | Office and creative apps, browsers, vendor apps, default apps |
 | [remote-access.md](remote-access.md) | Tailscale, SSH with fail2ban, RDP into the Hyprland session |

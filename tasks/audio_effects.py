@@ -11,6 +11,7 @@ Run: .venv/bin/pyinfra @local tasks/audio_effects.py [--dry] [--use-sudo-passwor
   `bluetoothctl trust` so A2DP reconnects, and a user WirePlumber drop-in (music only: A2DP
   auto-connect, its mic never becomes the default source). WirePlumber restarts only when that
   drop-in changed (brief audio interruption).
+- Sennheiser BTD 700 (config btd700, tasks/btd700.py): its USB sink autoloads the music preset too.
 - easyeffects.service (service mode) wanted by hypr-desktop.target (Hyprland) and
   plasma-workspace.target (KDE); ~/.local/bin/hypr-3d.
 Pure logic + pins: manage/audio_effects.py. IR builder: tools/make_hrir.py.
@@ -118,6 +119,15 @@ if bose:
                  _if=any_changed(*wp_ops))
 else:
     logger.info("Pair the QC35, then re-run tasks/audio_effects.py")
+
+# --- Sennheiser BTD 700 (config btd700): the headphones behind the dongle are music headphones ---
+if setting("btd700", False):
+    by_id = os.listdir("/dev/snd/by-id") if os.path.isdir("/dev/snd/by-id") else []
+    for node, desc in ae.btd700_sink_nodes(by_id):
+        fname, entry = ae.autoload_entry(node, desc, ae.BTD700_ROUTE, music_preset)
+        put(ae.dumps(entry), f"{data}/autoload/output/{fname}", name=f"Autoload {music_preset}: {fname}")
+    if not ae.btd700_sink_nodes(by_id):
+        logger.info("Plug in the BTD 700, then re-run tasks/audio_effects.py")
 
 # --- Session service + toggle ---------------------------------------------------------------------
 files.put(name="~/.local/bin/hypr-3d (3D on/off/status)", src=str(src / "hypr-3d"), dest=f"{home}/.local/bin/hypr-3d",

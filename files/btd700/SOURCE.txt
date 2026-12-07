@@ -1,0 +1,10 @@
+btd700ctl: unofficial Linux control library for the Sennheiser BTD 700 USB dongle.
+Upstream: https://github.com/sobalap/btd700ctl at commit 747f3d6 (LGPL-2.1, see LICENSE).
+
+Local changes on top of upstream:
+- tools/btd700mon.c    prints state, codec, sample format and mode whenever they change
+- tools/btd700mode.c   prints or sets the audio mode
+- CMakeLists.txt       builds and installs the two tools
+- daemon/btd700d.service  ExecStart points at ~/.local/bin
+- udev/99-btd700.rules (mode 0666) replaced by 70-t2-btd700.rules (uaccess: logged-in user only)
+- build-btd700         stamped user build used by tasks/btd700.py

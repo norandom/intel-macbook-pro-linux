@@ -78,6 +78,11 @@
 # music_codec = "sbc"             # "sbc_xq": cleaner, but may tick when Wi-Fi uses 2.4 GHz
 # music_boost_db = 0               # extra level for music headphones (+2 dB ≈ +20% louder); limiter caps peaks
 
+# --- Sennheiser BTD 700 dongle (tasks/btd700.py) ------------------------------------
+# btd700 = false                   # true: control tools, default sink follows the headphones,
+                                  # and its sink gets music_preset; false + re-run removes it
+# btd700_audio_mode = "high_quality"   # "gaming" = low latency | "broadcast" (Auracast)
+
 # --- Speakers (tasks/speaker_dsp.py) ----------------------------------------------
 # speaker_dsp = false              # MacBookPro16,1 only: Asahi-style speaker DSP (FIR crossover,
 #                                  # bankstown bass, limiter); false again + re-run reverts it

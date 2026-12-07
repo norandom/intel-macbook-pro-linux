@@ -19,6 +19,9 @@ button, so the command line is just the second way in.
 |---|---|
 | `hypr-3d stage` | headphone preset: `plain`, `room`, `stage`, `plus` or `auditorium` |
 | `hypr-3d off` / `hypr-3d on` | headphone effects off for a straight A/B comparison, and back on |
+| `btd700mon` | BTD 700 dongle: prints connection, codec, sample format and mode whenever they change |
+| `btd700mode` / `btd700mode gaming` | BTD 700: show or set the audio mode (`high_quality`, `gaming`, `broadcast`) |
+| `btd700_example` | BTD 700: interactive menu for codec choice, connect/disconnect, broadcast, factory reset |
 | `hypr-volume up` / `down` / `mute` / `micmute` | volume and mic keys with the on-screen popup |
 
 ## Desktop (Hyprland)

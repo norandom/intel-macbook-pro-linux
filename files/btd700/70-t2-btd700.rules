@@ -1,0 +1,3 @@
+# Managed by t2-mac-kde (btd700). Sennheiser BTD 700: the logged-in desktop user may talk to the
+# dongle's control interface (hidraw); nobody else. Must sort before 73-seat-late.rules.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3542", ATTRS{idProduct}=="3001", TAG+="uaccess"

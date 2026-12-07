@@ -154,7 +154,8 @@ Speaker DSP: [lemmyg/t2-apple-audio-dsp](https://github.com/lemmyg/t2-apple-audi
 built on Asahi Linux's audio work). Headphone correction: [AutoEq](https://github.com/jaakkopasanen/AutoEq)
 (MIT). HRIR: MIT KEMAR (Gardner & Martin). The optional auditorium room comes from the
 [ASH Listening Set](https://github.com/ShanonPearce/ASH-Listening-Set) (CC BY-NC-SA 4.0); it's
-downloaded to your machine and not redistributed here. T2 Linux itself is the work of the
+downloaded to your machine and not redistributed here. Sennheiser BTD 700 control:
+[btd700ctl](https://github.com/sobalap/btd700ctl) (LGPL-2.1, source in `files/btd700`). T2 Linux itself is the work of the
 [t2linux](https://wiki.t2linux.org/) community.
 
 ## License

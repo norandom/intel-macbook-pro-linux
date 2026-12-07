@@ -37,6 +37,7 @@ for task in (
     "warpeer",          # Cyberterm 2077 (formerly Warpeer): pinned user-local terminal (Linux x86-64)
     "themes",           # five palettes + hypr-termtheme
     "desktop",          # Hyprland session, waybar, decorations, night filter
+    "btd700",           # config btd700: Sennheiser BTD 700 dongle tools, sink switcher, audio mode
     "audio_effects",    # EasyEffects: QC35 3D preset, speakers bypass, BT device roles
     "speaker_dsp",      # MacBookPro16,1 speaker DSP (config speaker_dsp; off = plain speakers)
     "rdp",              # hypr-rdp inside the Hyprland session

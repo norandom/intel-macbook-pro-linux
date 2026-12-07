@@ -1,8 +1,10 @@
 # Audio
 
-Two independent parts: a 3D chain for music headphones (`tasks/audio_effects.py`, EasyEffects)
-and a DSP for the built-in speakers (`tasks/speaker_dsp.py`, WirePlumber). Neither touches the
-system PipeWire, WirePlumber or ALSA UCM files; everything is per user.
+Three independent parts: a 3D chain for music headphones (`tasks/audio_effects.py`, EasyEffects),
+a DSP for the built-in speakers (`tasks/speaker_dsp.py`, WirePlumber) and control of a
+Sennheiser BTD 700 dongle (`tasks/btd700.py`). None of them touches the
+system PipeWire, WirePlumber or ALSA UCM files; everything is per user, except one udev rule
+for the dongle.
 
 ## Headphone presets
 
@@ -53,6 +55,31 @@ cleaner but can tick when Wi-Fi is on 2.4 GHz.
 
 The built-in speakers and the T2 headphone jack always load the empty `Bypass` preset, and so
 does any device the deploy doesn't know.
+
+## Sennheiser BTD 700 dongle
+
+The BTD 700 is a USB sound card that does the Bluetooth itself (aptX Lossless, aptX Adaptive,
+LC3). Linux sees a sink called "BTD 700 Analog Stereo"; the headphones behind it never show up
+in the Bluetooth settings, and they pair with the dongle's button. Sound works without any
+setup. With `btd700 = true` the deploy adds what Sennheiser's Dongle Control app does on other
+systems, built from [btd700ctl](https://github.com/sobalap/btd700ctl) (source in
+`files/btd700`):
+
+- `btd700d` runs in the background: while headphones are connected the dongle is the default
+  output, and the previous output comes back when they disconnect;
+- the dongle's sink loads the `music_preset`, like the music headphones above (I use it with a
+  Bowers & Wilkins Px8 S2);
+- `btd700_audio_mode` is written to the dongle: `"high_quality"` (default), `"gaming"` for low
+  latency, or `"broadcast"`;
+- `btd700mon` shows what the link is doing, e.g.
+  `Streaming Audio  codec: aptX Lossless  44.1 kHz / 16-bit  mode: High Quality`.
+
+Plug the dongle in before the deploy, so the preset and the mode can be applied. Only the
+logged-in user may talk to the dongle's control interface. The status LED can't be switched
+off: the dongle has no command for it.
+
+Re-run: `.venv/bin/pyinfra @local tasks/btd700.py --use-sudo-password`, then
+`tasks/audio_effects.py`.
 
 ## Speaker DSP (MacBookPro16,1)
 

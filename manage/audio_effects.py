@@ -194,6 +194,17 @@ def bt_sink_node(mac):
     return f"bluez_output.{mac.upper()}"
 
 
+BTD700_ROUTE = "Analog Output"
+
+
+def btd700_sink_nodes(by_id_names):
+    """/dev/snd/by-id entries -> [(PipeWire sink node, description)] of plugged-in Sennheiser BTD 700
+    dongles. The dongle is a USB sound card (its Bluetooth side is invisible to BlueZ), so the
+    headphones behind it are this ALSA sink."""
+    return [(f"alsa_output.{name}.analog-stereo", "BTD 700 Analog Stereo")
+            for name in sorted(by_id_names) if re.fullmatch(r"usb-Sennheiser_BTD_700_[0-9A-Za-z]+-\d+", name)]
+
+
 def parse_devices(text):
     """`bluetoothctl devices [Paired]` -> [(MAC, name)]."""
     found = []

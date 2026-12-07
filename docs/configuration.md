@@ -133,6 +133,8 @@ Read by `tasks/audio_effects.py` and `tasks/speaker_dsp.py`.
 | `music_codec` | `"sbc"` | `"sbc_xq"` is cleaner but may tick with Wi-Fi on 2.4 GHz |
 | `music_boost_db` | `0` | Extra level for the music headphones |
 | `speaker_dsp` | `false` | Speaker DSP on the MacBookPro16,1; `false` and a re-run removes it |
+| `btd700` | `false` | Sennheiser BTD 700 dongle: control tools, sink switcher, music preset on its sink (`tasks/btd700.py`); `false` and a re-run removes it |
+| `btd700_audio_mode` | `"high_quality"` | `"high_quality"`, `"gaming"` (low latency) or `"broadcast"`; written to a plugged-in dongle |
 
 The older key `qc35_mac` still works as a fallback for `music_headphones`.
 
