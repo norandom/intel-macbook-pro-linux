@@ -3,10 +3,10 @@
 Run: .venv/bin/pyinfra @local tasks/vendor_apps.py [--dry] [--use-sudo-password]
 
 - Repos (Sublime Text, VS Code, Typora, XtraDeb Chromium, Intel oneAPI icx/icpx,
-  Mozilla Firefox Developer Edition): committed signing key, sha256
+  Mozilla Firefox Developer Edition, Vivaldi, Brave): committed signing key, sha256
   checked here before anything; deb line with signed-by; first install refreshes only that
   source and goes through the guarded root helper (manage.packages). Updates via apt.
-- .debs (Obsidian, Penguin Mail, Bitwarden, Quarto, Positron, Zoom, Slack, Discord, Rclone UI, Diffcore, Mindwtr, Fedistar, witr, 1-1): pinned version, URL,
+- .debs (Obsidian, Penguin Mail, Bitwarden, Quarto, Positron, Zoom, Slack, Discord, Rclone UI, Diffcore, Mindwtr, Fedistar, witr, snitch, 1-1): pinned version, URL,
   sha256; staged in /var/cache/t2-mac-kde/debs and installed by the guarded helper, which
   scans the archive. Re-run with new pins to update.
 - /usr/local/bin with a file capability (ttl: raw sockets), root-owned, sha256-pinned
@@ -25,9 +25,10 @@ from io import StringIO
 from pyinfra import logger
 from pyinfra.operations import files, python, server
 
-from manage.applications import SYSTEM_BINARIES, VENDOR_DEBS, VENDOR_REPOS, VENDOR_TARBALLS, _dpkg_version, needs_pinned_deb
+from manage.applications import SYSTEM_BINARIES, VENDOR_DEBS, VENDOR_REPO_LISTS, VENDOR_REPOS, VENDOR_TARBALLS, _dpkg_version, needs_pinned_deb
 from manage.packages import LOCAL_DEBS, schedule_batch
 from manage.preflight import validate_local_context
+from manage.userconfig import setting
 
 validate_local_context()
 project = Path(__file__).resolve().parents[1]
@@ -66,12 +67,13 @@ repo_packages, repo_lists, preseed = [], [], ""
 for app_id, (name, packages, exe, _sha) in VENDOR_REPOS.items():
     files.put(name=f"{name} archive key", src=str(src / f"{name}-keyring.gpg"),
               dest=f"/usr/share/keyrings/{name}-archive-keyring.gpg", mode="0644", _sudo=True)
+    list_name = VENDOR_REPO_LISTS.get(name, name)
     files.put(name=f"{name} apt source", src=str(src / f"{name}.list"),
-              dest=f"/etc/apt/sources.list.d/{name}.list", mode="0644", _sudo=True)
+              dest=f"/etc/apt/sources.list.d/{list_name}.list", mode="0644", _sudo=True)
     missing = [p for p in packages if not _dpkg_version(p)]
     if missing or not shutil.which(exe):
         repo_packages += list(packages)
-        repo_lists.append(name)
+        repo_lists.append(list_name)
         if app_id == "code":  # VS Code's postinst would add its own vscode.sources + key; we own it.
             preseed = "echo 'code code/add-microsoft-repo boolean false' | debconf-set-selections"
 
@@ -81,8 +83,20 @@ for app_id, (name, packages, exe, _sha) in VENDOR_REPOS.items():
 files.put(name="Slack: no cron-added apt repo", dest="/etc/default/slack", mode="0644", _sudo=True,
           src=StringIO('# Managed by t2-mac-kde: updates come from the pinned .deb\n'
                        'repo_add_once="false"\nrepo_reenable_on_distupgrade="false"\n'))
+# Config keep_debs: packages whose installed build is the owner's own (e.g. a patched Penguin
+# Mail). A newer local version is kept anyway (needs_pinned_deb); this also keeps it when the
+# pin moves past it. Only an installed package is kept: a missing one still installs from the pin.
+keep_debs = setting("keep_debs", [])
+if not isinstance(keep_debs, list) or not all(isinstance(k, str) for k in keep_debs):
+    raise ValueError("keep_debs must be a list of package names")
+unknown = sorted(set(keep_debs) - {package for package, *_ in VENDOR_DEBS.values()})
+if unknown:
+    raise ValueError(f"keep_debs: not a pinned vendor .deb: {', '.join(unknown)}")
 missing_debs = [(package, version, url, sha) for package, version, url, sha, _exe in VENDOR_DEBS.values()
-                if needs_pinned_deb(package, version)]
+                if needs_pinned_deb(package, version) and not (package in keep_debs and _dpkg_version(package))]
+for package in keep_debs:
+    if _dpkg_version(package):
+        logger.info(f"vendor apps: {package} {_dpkg_version(package)} kept (keep_debs)")
 # Everything missing (repo apps + pinned .debs) in ONE guarded apt transaction.
 schedule_batch("Vendor apps", packages=repo_packages, debs=missing_debs, source_lists=repo_lists, preseed=preseed)
 

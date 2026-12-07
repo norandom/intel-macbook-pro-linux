@@ -14,11 +14,12 @@ TASK = (ROOT / "tasks/vendor_apps.py").read_text()
 DEB_HOSTS = {"obsidian": "github.com", "fedistar": "github.com", "witr": "github.com", "penguin-mail": "github.com", "bitwarden": "github.com", "quarto": "github.com",
              "positron": "cdn.posit.co",
              "zoom": "cdn.zoom.us", "slack": "downloads.slack-edge.com", "discord": "dl.discordapp.net",
-             "rclone-ui": "github.com", "diffcore": "github.com", "mindwtr": "github.com", "1-1": "github.com"}
+             "rclone-ui": "github.com", "diffcore": "github.com", "mindwtr": "github.com", "1-1": "github.com", "snitch": "github.com"}
 DEB_PATHS = {"obsidian": "/obsidianmd/obsidian-releases/", "fedistar": "/h3poteto/fedistar/releases/download/v", "witr": "/pranshuparmar/witr/releases/download/v", "penguin-mail": "/c9dev/penguin-mail/releases/download/v", "bitwarden": "/bitwarden/clients/releases/download/desktop-v",
              "quarto": "/quarto-dev/quarto-cli/", "rclone-ui": "/rclone-ui/rclone-ui/releases/download/v",
              "diffcore": "/jamesaphoenix/diff-core/releases/download/v",
-             "mindwtr": "/dongdongbh/Mindwtr/releases/download/v", "1-1": "/norandom/1-1/releases/download/v"}
+             "mindwtr": "/dongdongbh/Mindwtr/releases/download/v", "1-1": "/norandom/1-1/releases/download/v",
+             "snitch": "/norandom/snitch/releases/download/v"}
 TARBALL_HOSTS = {"mendeley": "static.mendeley.com"}   # default: github.com
 TARBALL_PATHS = {"mendeley": "/bin/desktop/mendeley-reference-manager-", "zed": "/zed-industries/zed/", "telegram": "/telegramdesktop/tdesktop/", "zen": "/zen-browser/desktop/",
                  "xtool": "/xtool-org/xtool/"}
@@ -36,6 +37,17 @@ class RepoTests(unittest.TestCase):
             lines = [l for l in (SRC / f"{name}.list").read_text().splitlines() if l and not l.startswith("#")]
             self.assertEqual(len(lines), 1, name)
             self.assertRegex(lines[0], rf"^deb \[arch=amd64 signed-by=/usr/share/keyrings/{name}-archive-keyring\.gpg\] https://")
+
+    def test_brave_list_keeps_its_key_out_of_trusted_gpg_d(self):
+        # brave-keyring's postinst (1.20) links the key into /etc/apt/trusted.gpg.d unless this
+        # file, under this name, is signed-by the keyring in /usr/share/keyrings.
+        pattern = (r"^[[:space:]]*deb[^#]*signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg"
+                   r"[^#]*brave-browser-apt-release.s3.brave.com").replace("[[:space:]]", r"\s")
+        self.assertRegex((SRC / "brave-browser.list").read_text(), re.compile(pattern, re.M))
+        self.assertEqual(apps.VENDOR_REPO_LISTS["brave-browser"], "brave-browser-release")
+        self.assertIn('dest=f"/etc/apt/sources.list.d/{list_name}.list"', TASK)
+        self.assertIn("repo_lists.append(list_name)", TASK)
+        self.assertEqual(apps.VENDOR_REPOS["brave-browser"][1], ("brave-browser",))
 
     def test_vscode_repo_is_not_duplicated_by_its_postinst(self):
         self.assertIn("code code/add-microsoft-repo boolean false", TASK)
@@ -149,6 +161,12 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(cat[app_id][0], "vendor", app_id)
             self.assertEqual(cat[app_id][1], "tasks/vendor_apps.py", app_id)
         self.assertEqual(cat["vivaldi-stable"][0], "vendor")  # owner decision 2026-11-16
+
+    def test_keep_debs_keeps_an_installed_own_build(self):
+        task = (ROOT / "tasks/vendor_apps.py").read_text()
+        self.assertIn('setting("keep_debs", [])', task)
+        self.assertIn("and not (package in keep_debs and _dpkg_version(package))", task)   # missing still installs
+        self.assertIn("keep_debs: not a pinned vendor .deb", task)                          # typos are an error
 
     def test_vivaldi_replaces_its_own_repo_entry(self):
         task = (ROOT / "tasks/vendor_apps.py").read_text()

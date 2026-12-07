@@ -138,6 +138,10 @@ RELEASE_FALLBACK = {
 #   mozilla      35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3 (Mozilla's documented apt signer)
 #   vivaldi      8D1FA52AEF58A09D889DD4221256C34716BD9233 (Vivaldi Package Composer KEY11, signs
 #                the stable Release; the file also carries DE785BB96CE4A58D79377D3574CB4872D93D8726)
+#   brave        DBF1A116C220B8C7164F98230686B78420038257 (Brave Linux Release, signs the stable
+#                Release; the file also carries 47D32A74E9A9E013A4B4926C68D513D36A73CD96 and
+#                B2A3DCA350E67256740DF904DE4EC67BE4B0DCA0). Same bytes as the keyring that the
+#                brave-keyring package (a dependency) installs at the same path.
 #   intel-oneapi E9BF0AFC46D6E8B7DA5882F1BAC6F0C353D04109 (Intel Software Development Products,
 #                current signer; the file also carries Intel's four expired predecessor keys)
 VENDOR_REPOS = {
@@ -158,7 +162,14 @@ VENDOR_REPOS = {
                 "63077a16d31c9acaaf425770ba397f78764089f39dccd1f05504f7af692912b5"),
     "firefox-devedition": ("mozilla", ("firefox-devedition", "firefox-devedition-l10n-de"), "firefox-devedition",
                            "a22e1a7885381e4005b61884a5205892c39d15f5c262555e38b4fe5402ca8895"),
+    # Owner request 2026-11-27. Pulls brave-keyring from the same repo.
+    "brave-browser": ("brave-browser", ("brave-browser",), "brave-browser",
+                      "c85e85aa3d1783ffaa649ee8dbbc22af7f87192d304602d37e3018226b394788"),
 }
+# Source file name in /etc/apt/sources.list.d when it differs from the keyring name. Brave:
+# brave-keyring's postinst links its key into /etc/apt/trusted.gpg.d (trusted for every repo)
+# unless brave-browser-release.list is signed-by the keyring in /usr/share/keyrings.
+VENDOR_REPO_LISTS = {"brave-browser": "brave-browser-release"}
 # Pinned vendor .debs: id -> (dpkg package, dpkg Version, url, sha256, executable).
 VENDOR_DEBS = {
     # Mail + calendar with Google sign-in through GNOME Online Accounts (owner request 2026-11-23).
@@ -204,6 +215,11 @@ VENDOR_DEBS = {
     # Tauri on the system WebKitGTK, GPL-3.0, no maintainer scripts.
     "fedistar": ("fedistar", "1.13.3", "https://github.com/h3poteto/fedistar/releases/download/v1.13.3/fedistar_1.13.3_amd64.deb",
                  "66afefafc7c19d6a9d26ac946c5cf502d99c48f22fac39799c2c0549bc5f1e6f", "fedistar"),
+    # snitch: the owner's application firewall (norandom/snitch, MIT): BPF LSM daemon snitchd +
+    # tray. Static binaries, no maintainer scripts; its units and autostart entry are only
+    # unpacked, never enabled, so installing it changes no network behaviour.
+    "snitch": ("snitch", "1.1.0", "https://github.com/norandom/snitch/releases/download/v1.1.0/snitch_1.1.0_amd64.deb",
+               "02e73ee28f7e87ed4b1cd1f9fe6cafa24a501163e8108a5a1063a8138dabcdc7", "snitch"),
     # witr: "why is this running" - traces a process, port or file to what started it, CLI + TUI
     # (owner request 2026-11-23). Apache-2.0, one static binary + man page, no maintainer scripts.
     "witr": ("witr", "0.3.4", "https://github.com/pranshuparmar/witr/releases/download/v0.3.4/witr-0.3.4-linux-amd64.deb",
@@ -276,6 +292,7 @@ OTHER = {
     "sublime-text": ("vendor", _VENDOR_OWNER, "subl", _REPO + " (stable channel)"),
     "typora": ("vendor", _VENDOR_OWNER, "typora", _REPO),
     "vivaldi-stable": ("vendor", _VENDOR_OWNER, "vivaldi-stable", _REPO + " (replaces the package's own vivaldi.sources)"),
+    "brave-browser": ("vendor", _VENDOR_OWNER, "brave-browser", _REPO + " (Brave's documented list name and keyring path)"),
     "obsidian": ("vendor", _VENDOR_OWNER, "obsidian", _DEB),
     "penguin-mail": ("vendor", _VENDOR_OWNER, "penguin-mail", _DEB + " (GitHub; then its own signed apt repo)"),
     "bitwarden": ("vendor", _VENDOR_OWNER, "bitwarden", _DEB + " (desktop-v release)"),
@@ -295,6 +312,7 @@ OTHER = {
     "ttl": ("vendor", _VENDOR_OWNER, "ttl", "pinned GitHub release (sha256, also in its SHA256SUMS), "
                                             "/usr/local/bin with cap_net_raw"),
     "fedistar": ("vendor", _VENDOR_OWNER, "fedistar", _DEB + " (h3poteto/fedistar; Mastodon/Pleroma/Akkoma client)"),
+    "snitch": ("vendor", _VENDOR_OWNER, "snitch", _DEB + " (owner's own application firewall, norandom/snitch; daemon not enabled)"),
     "witr": ("vendor", _VENDOR_OWNER, "witr", _DEB + " (pranshuparmar/witr; sha256 also in its SHA256SUMS)"),
     "rclone-ui": ("vendor", _VENDOR_OWNER, "Rclone UI", _DEB + " (Tauri, system WebKitGTK; point it at Nix rclone)"),
     # Its postinst builds and insmods the SEP sampling drivers and installs a boot script

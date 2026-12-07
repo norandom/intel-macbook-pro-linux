@@ -40,7 +40,7 @@ installs or configures are listed. Where there's no counterpart, the table says 
 | Rectangle, Magnet | Windows float by default with gentle snapping; golden-ratio tiling on demand (SUPER+L, SUPER+T per window) |
 | A clipboard manager | Clipboard history on SUPER+V, kept in RAM and wiped every night at 01:00 |
 | Keychain | KDE Wallet for Chromium and Electron apps in both sessions; Bitwarden |
-| Safari | Vivaldi (default), Chromium, Firefox Developer Edition, Zen |
+| Safari | Vivaldi (default), Brave, Chromium, Firefox Developer Edition, Zen |
 | Notes, Bear | Obsidian, Typora |
 | Homebrew | A pinned Nix profile for CLI tools (`nix_tools_extra`, [nix.md](nix.md)), apt for the rest |
 | Docker Desktop | Docker Engine (`docker`, `docker compose`, `docker buildx`), lazydocker as the UI |

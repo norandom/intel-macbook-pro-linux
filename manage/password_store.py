@@ -7,16 +7,16 @@ it Chromium decodes YouTube on the CPU (2026-11-25: ~125% CPU, 31 W, fans at ful
 """
 import re
 
-APPS = ("vivaldi-stable.desktop", "chromium.desktop", "code.desktop", "positron.desktop",
+APPS = ("vivaldi-stable.desktop", "chromium.desktop", "brave-browser.desktop", "com.brave.Browser.desktop", "code.desktop", "positron.desktop",
         "slack.desktop", "discord.desktop", "md.obsidian.Obsidian.desktop", "bitwarden.desktop")
 MARK = "X-T2-Password-Store"
 # YouTube steered off AV1 (UHD 630 has no AV1 decoder, so AV1 is always CPU): enhanced-h264ify
 # (Chrome Web Store, open source), force-installed by policy into both browsers.
 H264IFY = "omkfmpieigblcllmkgbflkikinpkodlk"
 POLICY = {"ExtensionInstallForcelist": [f"{H264IFY};https://clients2.google.com/service/update2/crx"]}
-POLICY_DIRS = ("/etc/vivaldi/policies/managed", "/etc/chromium/policies/managed")
+POLICY_DIRS = ("/etc/vivaldi/policies/managed", "/etc/chromium/policies/managed", "/etc/brave/policies/managed")
 # Chromium-based browsers: hardware video decoding through VA-API (Intel iHD driver) on Wayland.
-VIDEO_APPS = ("vivaldi-stable.desktop", "chromium.desktop")
+VIDEO_APPS = ("vivaldi-stable.desktop", "chromium.desktop", "brave-browser.desktop", "com.brave.Browser.desktop")
 VIDEO_FLAGS = ("--enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL",)
 
 

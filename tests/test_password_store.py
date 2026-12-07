@@ -19,11 +19,13 @@ class PasswordStoreTests(unittest.TestCase):
         self.assertEqual(out.count("--enable-features=AcceleratedVideoDecodeLinuxGL"), 2)
         self.assertEqual(ps.override(out, "kwallet6", ps.VIDEO_FLAGS).count("--enable-features="), 2)
         self.assertIn("vivaldi-stable.desktop", ps.VIDEO_APPS)
+        self.assertIn("brave-browser.desktop", ps.VIDEO_APPS)
 
     def test_youtube_av1_policy_for_both_browsers(self):
         self.assertEqual(ps.POLICY["ExtensionInstallForcelist"],
                          ["omkfmpieigblcllmkgbflkikinpkodlk;https://clients2.google.com/service/update2/crx"])
         self.assertIn("/etc/vivaldi/policies/managed", ps.POLICY_DIRS)
+        self.assertIn("/etc/brave/policies/managed", ps.POLICY_DIRS)
 
     def test_kde_menu_cache_rebuilt_when_entries_change(self):
         task = (Path(__file__).resolve().parents[1] / "tasks/desktop.py").read_text()

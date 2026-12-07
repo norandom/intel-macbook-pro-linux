@@ -49,6 +49,7 @@ Windows in virt-manager for those ([developer-tools.md](developer-tools.md#virtu
 | Browser | Route | Notes |
 |---|---|---|
 | Vivaldi | Vivaldi's apt repo, sha256-pinned key (replaces the package's own `vivaldi.sources`) | The owner's default browser; the Waybar web button starts it |
+| Brave | Brave's apt repo, sha256-pinned key (list name and keyring path as Brave documents them) | Same wallet and VA-API video setup as Vivaldi |
 | Chromium | XtraDeb PPA, pinned to the Chromium packages only | Comes with `chromedriver` of the same major version |
 | Firefox Developer Edition | Mozilla's apt repo, pinned to Developer Edition only | Ubuntu's Snap-transition `firefox` package can't be installed |
 | Zen | Pinned tarball in `~/.local/opt` | Updates itself after the first install |
@@ -72,6 +73,12 @@ with per-hop stats, ASN/geo; /usr/local/bin with cap_net_raw), witr (why is this
 running), multitail, byobu (tmux with a status
 bar and F-key shortcuts), lftp (FTP/SFTP with mirroring and queues), upmd, rc (rustfs-cli). More
 CLI tools come from Nix ([nix.md](nix.md)).
+
+Network security: [snitch](https://github.com/norandom/snitch), the owner's application firewall
+(pinned `.deb`). `snitchd` decides outgoing connections in the kernel (BPF LSM) per program and
+destination, and the `snitch` tray shows and asks about them. The deploy only installs it: the
+daemon and the tray autostart are not enabled, so nothing is filtered until you switch it on
+(see the project's README).
 
 ## Updates
 
