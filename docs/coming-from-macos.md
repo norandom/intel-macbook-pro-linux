@@ -109,5 +109,5 @@ A unit whose remote doesn't exist yet is skipped, not failed. If you create the 
 step 3, start it with `systemctl --user restart rclone-onedrive.service`. Take an entry out of
 `rclone_mounts` and re-run the task to stop and delete its unit; the remote and its cache stay.
 
-The mount uses FUSE (`fusermount3`, from Ubuntu's `fuse3` package). The deploy doesn't request
-it by name; it comes in as a dependency of `xdg-desktop-portal`.
+The mount uses FUSE (`fusermount3`, from Ubuntu's `fuse3` package, which `tasks/fuse.py`
+installs). The same task allows `-o allow_other` for your own mounts ([apps.md](apps.md#appimages)).

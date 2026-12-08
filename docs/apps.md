@@ -80,6 +80,19 @@ destination, and the `snitch` tray shows and asks about them. The deploy only in
 daemon and the tray autostart are not enabled, so nothing is filtered until you switch it on
 (see the project's README).
 
+## AppImages
+
+AppImages you download yourself start with a double click or from a terminal after
+`chmod +x Some.AppImage`. Their runtime mounts itself with FUSE 2, which Ubuntu 26.04 no longer
+installs by default; `tasks/fuse.py` adds the library (`libfuse2t64`). Without it an AppImage
+stops with `dlopen(): error loading libfuse.so.2`; `./Some.AppImage --appimage-extract-and-run`
+starts it anyway.
+
+The task also switches on `user_allow_other` in `/etc/fuse.conf`, so FUSE mounts you make as a
+normal user accept `-o allow_other` (and `allow_root`), e.g. `sshfs -o allow_other ...`. Root
+and other users, a container or a system service among them, can then read such a mount; without
+the option only you can. Nothing uses it unless you pass it.
+
 ## Updates
 
 - Apps from apt repos update with your normal `apt upgrade`.

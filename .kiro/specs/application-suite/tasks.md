@@ -33,6 +33,8 @@ Entry point: `.venv/bin/pyinfra @local tasks/apps.py [--dry]`. Inventory: `manag
 
 ## Deferred / needs owner check
 - [x] lftp and byobu from the Ubuntu archive (NATIVE; owner request 2026-11-16).
+- [x] libfuse2t64 from the Ubuntu archive so AppImages start (tasks/fuse.py; owner request 2026-12-08).
+- [x] /etc/fuse.conf: user_allow_other on (tasks/fuse.py; owner request 2026-12-08).
 - [ ] Contour terminal: backlog (docs/backlog.md); not in Ubuntu 26.04, upstream .deb + five palettes later.
 - [x] xfe: tasks/xfe.py unpacks the sha256-verified Ubuntu xfe 2.1.1-1 archive into /usr/local
       (apt `Conflicts: im-config` would remove a KDE-base package); wrappers clear ibus variables.
