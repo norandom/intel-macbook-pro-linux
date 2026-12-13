@@ -155,8 +155,13 @@ class KernelModuleScriptTests(unittest.TestCase):
 
     def test_installed_maintainer_scripts_do_not_trip(self):
         import glob
-        hits = [f for f in glob.glob("/var/lib/dpkg/info/*.[pr][or]*inst") + glob.glob("/var/lib/dpkg/info/*.p*rm")
-                if not any(n in f for n in ("linux-", "kmod", "alsa-base", "linux-sound-base"))
-                and guard._PROTECTED_SCRIPT.search(open(f, "rb").read())
-                and any(k in open(f, "rb").read() for k in (b"insmod", b"rmmod", b"build-driver", b"/lib/modules"))]
+        hits = []
+        for f in glob.glob("/var/lib/dpkg/info/*.[pr][or]*inst") + glob.glob("/var/lib/dpkg/info/*.p*rm"):
+            if any(n in f for n in ("linux-", "kmod", "alsa-base", "linux-sound-base")):
+                continue
+            script = Path(f).read_bytes()
+            if guard._PROTECTED_SCRIPT.search(script) and any(
+                k in script for k in (b"insmod", b"rmmod", b"build-driver", b"/lib/modules")
+            ):
+                hits.append(f)
         self.assertEqual(hits, [])

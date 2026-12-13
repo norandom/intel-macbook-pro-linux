@@ -9,7 +9,7 @@
   hypr-rdp-control run             unit ExecStart: validate, then exec the server
 
 Exit codes: 0 ok, 1 compatibility gate / failure, 2 invalid session or config.
-Upstream v0.1.8 declares Hyprland 0.54+; this desktop is 0.53.3 (default wlr
+Upstream v0.1.10 declares Hyprland 0.54+; this desktop is 0.53.3 (default wlr
 capture works there). Without `mark-verified` for the exact binary + compositor
 version the server still starts, with a warning. Port 3389 is firewalled to
 Tailscale and loopback.

@@ -9,6 +9,7 @@ Run: .venv/bin/pyinfra @local tasks/apps.py [--dry]
 Inventory and dispositions: manage/applications.py. Nothing is removed (no source host-role removal branches).
 """
 import os
+import subprocess
 
 from pyinfra import host, local, logger
 from pyinfra.facts.files import File
@@ -29,7 +30,11 @@ marks = f"{home}/.local/share/t2-mac-kde/release-tools"
 # Tools in config nix_tools come from the Nix profile (tasks/nix_tools.py), not from here.
 nix_attrs = nix_tools(setting("nix_tools"))
 
-install_packages(PackageRequest(packages=native_packages(), source="ubuntu"))
+foreign = subprocess.check_output(["dpkg", "--print-foreign-architectures"], text=True).split()
+install_packages(PackageRequest(packages=native_packages(i386="i386" in foreign), source="ubuntu"))
+
+files.put(name="Scaled Wine installer for fixed-size dialogs", src="files/applications/wine-scaled",
+          dest=f"{bin_dir}/wine-scaled", mode="755", create_remote_dir=True)
 
 # Ubuntu names it fdfind; tools look for fd. User-owned link, only if nothing is there.
 fd = f"{bin_dir}/fd"
@@ -74,7 +79,7 @@ files.line(name="VLC: decode with libavcodec first (E-AC-3 sound)", path=f"{home
            line=r"^#?codec=.*", replace="codec=avcodec,any")
 
 # --- Desktop entries (source files/applications; hypr-licenses is private data, not ported) ---
-for entry in ("x3270", "nedit", "foot-server", "footclient"):
+for entry in ("x3270", "nedit", "foot-server", "footclient", "wine-scaled"):
     files.put(name=f"Desktop entry: {entry}", src=f"files/applications/{entry}.desktop",
               dest=f"{home}/.local/share/applications/{entry}.desktop", mode="644", create_remote_dir=True)
 # Source terminator.desktop launches hypr-term (coordinated-themes); without it keep Ubuntu's entry.

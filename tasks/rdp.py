@@ -23,13 +23,13 @@ from manage.userconfig import setting
 
 validate_local_context()
 
-VERSION = "v0.1.8"
+VERSION = "v0.1.10"
 URL = f"https://github.com/MuNeNiCK/hypr-rdp/releases/download/{VERSION}/hypr-rdp-{VERSION}-x86_64-linux.tar.gz"
-ARCHIVE_SHA256 = "f8b324fcf5c169dd4df269685294db55078b4d6a28cd47a6a86e00d35671b0fd"
-ARCHIVE_SIZE = 8936327
+ARCHIVE_SHA256 = "ec3ddb067d3d9de5eee1ae167a55f26826749642cad0b545483a671dac434e3c"
+ARCHIVE_SIZE = 8841082
 # sha256 of the hypr-rdp executable inside that archive (readelf-inspected, never run):
 # x86-64 ELF, interpreter /lib64/ld-linux-x86-64.so.2, max GLIBC_2.39, NEEDED below.
-BINARY_SHA256 = "064eace8b03f213b5589143d42805be9b01a6fd3319f62b43adde2929ef83713"
+BINARY_SHA256 = "9a8d6f2daaa6cf7941a93dca719e1eaaf61b58628abbb971cef704556064cea3"
 
 user = pwd.getpwuid(os.getuid()).pw_name
 home = Path(pwd.getpwuid(os.getuid()).pw_dir)

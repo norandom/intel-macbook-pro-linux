@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -52,6 +53,12 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("terminator", pkgs)
         self.assertNotIn("xfe", pkgs)  # conflicts with im-config (KDE)
 
+    def test_game_packages_follow_enabled_architectures(self):
+        packages = set(apps.native_packages())
+        self.assertTrue({"wine", "wine64", "winetricks", "gamescope", "dosbox-x"} <= packages)
+        self.assertNotIn("wine32:i386", packages)
+        self.assertEqual(set(apps.native_packages(i386=True)), packages | {"wine32:i386"})
+
     def test_clapper_stays_ffmpeg_free(self):
         pkgs = set(apps.native_packages())
         self.assertTrue({"clapper", "gstreamer1.0-plugins-bad", "gstreamer1.0-plugins-ugly", "gstreamer1.0-vaapi"} <= pkgs)
@@ -87,7 +94,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(data["schema_version"], 1)
         upmd, zellij, helm = (data["entries"][i] for i in ("upmd", "zellij", "helm"))
         self.assertTrue(upmd["available"])
-        self.assertEqual(upmd["installed_version"], "0.2.7")
+        self.assertEqual(upmd["installed_version"], apps.RELEASE_TOOLS["upmd"][0])
         self.assertTrue(zellij["available"])  # found in ~/.nix-profile/bin
         self.assertEqual(zellij["disposition"], "nix")
         self.assertFalse(helm["available"])
@@ -99,6 +106,22 @@ class ReportTests(unittest.TestCase):
 
 
 class AssetTests(unittest.TestCase):
+    def test_scaled_installer_preserves_prefix_and_filename(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scope = Path(tmp, "gamescope")
+            scope.write_text('#!/bin/sh\nprintf "%s\\n" "$WINEPREFIX" "$PWD" "$@"\n')
+            scope.chmod(0o755)
+            setup = Path(tmp, "Game Setup (1).exe")
+            setup.touch()
+            prefix = f"{tmp}/game prefix"
+            args = subprocess.check_output(
+                ["sh", ROOT / "files/applications/wine-scaled", setup.name], cwd=tmp,
+                env={"PATH": f"{tmp}:/usr/bin", "WINEPREFIX": prefix}, text=True,
+            ).splitlines()
+            self.assertEqual(args[:2], [prefix, tmp])
+            self.assertEqual(args[args.index("--") + 1:], [
+                "wine", "explorer", "/desktop=Setup,1280x800", "start", "/wait", "/unix", str(setup)])
+
     def test_desktop_entries_are_valid_and_secret_free(self):
         for path in (ROOT / "files/applications").glob("*.desktop"):
             text = path.read_text()

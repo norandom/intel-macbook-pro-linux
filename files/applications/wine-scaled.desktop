@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Wine (scaled installer)
+Exec=wine-scaled %f
+Icon=wine
+NoDisplay=true
+Terminal=false
+MimeType=application/x-msi;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-ms-ne-executable;

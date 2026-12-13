@@ -64,7 +64,7 @@ def main():
         print(f"pins bumped in {TASK.relative_to(REPO)} (commit it)")
     # Also installs any app that is behind its pin, so it runs even without new releases.
     os.chdir(REPO)
-    os.execv(".venv/bin/pyinfra", [".venv/bin/pyinfra", "@local", "tasks/office_apps.py", "--use-sudo-password"])
+    os.execv("./deploy.sh", ["./deploy.sh", "tasks/office_apps.py"])
 
 
 if __name__ == "__main__":

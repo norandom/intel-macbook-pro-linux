@@ -33,7 +33,7 @@ def present(command, *paths):
 def managed_put(src, dest, mode="644"):
     """Install a source config unless an unmanaged user file is already there."""
     if host.get_fact(File, path=dest) and not host.get_fact(FindInFile, path=dest, pattern=MARKER):
-        logger.warning(f"themes: {dest} exists and is not ours; left unchanged (theme include not added)")
+        logger.info(f"themes: keeping user configuration at {dest} (theme include skipped)")
         return
     files.put(name=f"Config: {dest}", src=src, dest=dest, mode=mode)
 

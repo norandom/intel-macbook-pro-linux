@@ -16,7 +16,7 @@ DEB_HOSTS = {"obsidian": "github.com", "fedistar": "github.com", "witr": "github
              "zoom": "cdn.zoom.us", "slack": "downloads.slack-edge.com", "discord": "dl.discordapp.net",
              "rclone-ui": "github.com", "diffcore": "github.com", "mindwtr": "github.com", "1-1": "github.com", "snitch": "github.com"}
 DEB_PATHS = {"obsidian": "/obsidianmd/obsidian-releases/", "fedistar": "/h3poteto/fedistar/releases/download/v", "witr": "/pranshuparmar/witr/releases/download/v", "penguin-mail": "/c9dev/penguin-mail/releases/download/v", "bitwarden": "/bitwarden/clients/releases/download/desktop-v",
-             "quarto": "/quarto-dev/quarto-cli/", "rclone-ui": "/rclone-ui/rclone-ui/releases/download/v",
+             "quarto": "/quarto-dev/quarto-cli/", "rclone-ui": "/rclone/rclone-ui/releases/download/v",
              "diffcore": "/jamesaphoenix/diff-core/releases/download/v",
              "mindwtr": "/dongdongbh/Mindwtr/releases/download/v", "1-1": "/norandom/1-1/releases/download/v",
              "snitch": "/norandom/snitch/releases/download/v"}
@@ -99,7 +99,8 @@ class PinnedDownloadTests(unittest.TestCase):
             self.assertEqual(parsed.hostname, DEB_HOSTS[app_id], app_id)
             self.assertTrue(parsed.path.startswith(DEB_PATHS.get(app_id, "/")), app_id)
             self.assertRegex(sha, r"\A[0-9a-f]{64}\Z", app_id)
-            self.assertIn(version.split("+")[0], url, app_id)
+            upstream = version.removesuffix("-1") if package == "rcui" else version.split("+")[0]
+            self.assertIn(upstream, url, app_id)
             self.assertTrue(_LOCAL_DEB.match(f"{LOCAL_DEBS}/{package}_{version}.deb"), app_id)
 
     def test_tarballs_are_pinned_github_releases(self):

@@ -10,11 +10,18 @@ if [[ ! -x .venv/bin/pyinfra ]]; then
     echo "Missing .venv/bin/pyinfra; set up the project environment first (see README.md)." >&2
     exit 1
 fi
-# Do not proactively request a password for previews; privileged facts may still need it.
+# A single pyinfra process shares the startup prompt across all selected tasks.
+# With no explicit task list, keep the full workstation deployment.
+deploys=(deploy.py)
+flags=(--same-sudo-password --yes)
 for arg in "$@"; do
-    if [[ "$arg" == --dry ]]; then
-        # PYINFRA_YES (set in the managed shells) would also skip the change list; a preview needs it.
-        PYINFRA_YES=0 exec .venv/bin/pyinfra @local deploy.py "$@"
-    fi
+    case "$arg" in
+        *.py) deploys=() ;;
+        --dry)
+            # Show the plan even in shells that export PYINFRA_YES=1.
+            export PYINFRA_YES=0
+            flags=()
+            ;;
+    esac
 done
-exec .venv/bin/pyinfra @local deploy.py --use-sudo-password "$@"
+exec .venv/bin/pyinfra @local "${deploys[@]}" "${flags[@]}" "$@"

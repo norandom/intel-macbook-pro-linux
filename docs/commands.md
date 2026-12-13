@@ -13,6 +13,19 @@ button, so the command line is just the second way in.
 | `t2-battery status` / `full` / `limit` | charge limit (config `battery_charge_limit`, e.g. 80 %); `full` before a trip |
 | `hypr-gpu battery` / `external` / `status` | Hyprland on the Intel GPU only, or with the AMD-driven external ports; applies at the next login (`--now` logs out) |
 
+## Games
+
+For small Windows setup dialogs, choose **Open With → Wine (scaled installer)** in
+Dolphin or run `wine-scaled "/path/to/setup.exe"`. Gamescope scales a 1280×800
+Wine desktop to full screen. This also works for MSI files. For a separate game
+prefix, use `WINEPREFIX="$HOME/.wine-biomenace" wine-scaled "/path/to/setup.exe"`.
+The launcher leaves the prefix's DPI settings alone.
+
+Connect the DualSense by USB or pair it in KDE Bluetooth settings before starting
+`dosbox-x`. For keyboard-only games, open the [DOSBox-X mapper](https://dosbox-x.com/wiki/Home)
+with the host key + M, select a game key, choose **Add**, press a controller button
+and save the mapping.
+
 ## Audio
 
 | Command | What it does |
@@ -66,9 +79,12 @@ button, so the command line is just the second way in.
 
 ## Full local deployment
 
-Run `./deploy.sh` as the desktop user (without sudo). It invokes the repository's
-`.venv/bin/pyinfra @local deploy.py --use-sudo-password` and forwards extra arguments.
-Use `./deploy.sh --dry` to preview; privileged fact collection may still require sudo authentication.
+Run `./deploy.sh` as the desktop user. It runs
+`.venv/bin/pyinfra @local deploy.py --same-sudo-password --yes`, asking once at
+startup and applying changes without a second confirmation. Pass task files to
+limit the run, for example `./deploy.sh tasks/apps.py tasks/vendor_apps.py`.
+
+Add `--dry` to preview changes. Privileged checks may still prompt during a preview.
 
 The resource policy configures open-file limits of 65,536 soft / 1,048,576 hard
 for PAM logins and systemd system/user managers. Reboot after deployment to apply

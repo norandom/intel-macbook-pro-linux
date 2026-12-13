@@ -1,0 +1,12 @@
+#!/bin/sh
+# Scale the complete Windows desktop, including fixed-pixel installer artwork.
+# Keep the caller's WINEPREFIX and leave its normal game resolution and DPI alone.
+set -eu
+if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+    echo 'Usage: wine-scaled INSTALLER.exe|INSTALLER.msi' >&2
+    exit 2
+fi
+installer=$(realpath -- "$1")
+cd "$(dirname -- "$installer")"
+exec gamescope -f -w 1280 -h 800 -W 2560 -H 1600 -- \
+    wine explorer /desktop=Setup,1280x800 start /wait /unix "$installer"

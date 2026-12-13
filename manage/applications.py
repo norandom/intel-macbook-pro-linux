@@ -84,6 +84,10 @@ NATIVE = {
     "korganizer": ("korganizer", "korganizer"),
     # E-book library and reader (owner request 2026-11-23)
     "calibre": ("calibre", "calibre"),
+    "dosbox-x": ("dosbox-x", "dosbox-x"),
+    "wine": ("wine", "wine"),
+    "winetricks": ("winetricks", "winetricks"),
+    "gamescope": ("gamescope", "gamescope"),
 }
 # KOrganizer plugins (e.g. holiday and date plugins); only a recommend, the guard skips those
 KDEPIM_ADDONS = ("kdepim-addons",)
@@ -100,10 +104,10 @@ NEVER = ("gstreamer1.0-libav",)
 # Only tools nixpkgs lacks (upmd; rc = rustfs-cli, nixpkgs "rc" is the Plan 9 shell; leaves is
 # not in nixos-26.05).
 RELEASE_TOOLS = {
-    "upmd": ("0.2.7", "https://github.com/rezigned/upmd/releases/download/v0.2.7/upmd-x86_64-unknown-linux-gnu.tar.xz",
-             "101336d7a8f4648a3bf894d5636875f1df3d219719d470096c562e0cf4d6b9aa"),
-    "rc": ("0.1.36", "https://github.com/rustfs/cli/releases/download/v0.1.36/rustfs-cli-linux-amd64-v0.1.36.tar.gz",
-           "4a8128911ccad4e7b481f26635a4cfd1ec064412210526e57ad2c748d356f3b7"),
+    "upmd": ("0.2.8", "https://github.com/rezigned/upmd/releases/download/v0.2.8/upmd-x86_64-unknown-linux-gnu.tar.xz",
+             "9befb2bd007e8425602c144f039326dc2a94a117019aca12c959b9b9ebc982ea"),
+    "rc": ("0.1.38", "https://github.com/rustfs/cli/releases/download/v0.1.38/rustfs-cli-linux-amd64-v0.1.38.tar.gz",
+           "9741028f46f5f5a152da1e3257980e9c7be2714c21b5b14a8bb5ac7d93f882e9"),
     # Text-mode disk usage map (owner request 2026-11-23); static musl binary, MPL-2.0.
     "leaves": ("0.2.0", "https://github.com/patonw/leaves/releases/download/v0.2.0-cross/leaves-v0.2.0-cross-x86_64-linux-musl",
                "56ce36eab284b0bfc3ca554cddf21ebc137c1da41f9784e7e9dfe905f8cc3839"),
@@ -111,20 +115,20 @@ RELEASE_TOOLS = {
 # Pins of tools Nix provides now (manage/nix_tools.MIGRATED). tasks/apps.py installs one again
 # only when its attribute is taken out of config nix_tools (spec nix-user-tools req 4.2).
 RELEASE_FALLBACK = {
-    "zellij": ("0.45.1", "https://github.com/zellij-org/zellij/releases/download/v0.45.1/zellij-x86_64-unknown-linux-musl.tar.gz",
-               "40bcc2e03f5d5ae8e054e39f676081fe12ab70871506996ba595834c3718eefc"),
-    "kubectl": ("1.37.1", "https://dl.k8s.io/release/v1.37.1/bin/linux/amd64/kubectl",
-                "65691ff77eb6fa44c908b77a1082c9f092c3b9733b5cefabec0d1104890e21a8"),
-    "helm": ("4.3.0", "https://get.helm.sh/helm-v4.3.0-linux-amd64.tar.gz",
-             "86584a54def73570558f66f5111cc53dfed56689637ae32c1201205d494f54fb"),
-    "k9s": ("0.51.0", "https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Linux_amd64.tar.gz",
-            "c3752ad51a5a4015a113819c4eeb6e55a4d0e4b8e652494797532f6fc8161dd7"),
-    "ktop": ("0.5.3", "https://github.com/vladimirvivien/ktop/releases/download/v0.5.3/ktop_v0.5.3_linux_amd64.tar.gz",
-             "f8104e5d09bb764da014ba87e5f75c73f55a26b907e9699f43176848a33dbea6"),
-    "bw": ("2026.9.1", "https://github.com/bitwarden/clients/releases/download/cli-v2026.9.1/bw-linux-2026.9.1.zip",
-           "84289eaf59d691f04242605112f21b00e8dba65acdedbc60dde001a2860f2097"),
-    "rclone": ("1.75.2", "https://github.com/rclone/rclone/releases/download/v1.75.2/rclone-v1.75.2-linux-amd64.zip",
-               "349ac8fba6ff65d6247043f1750cdcb518ec5d500ef91463a10d37c0ccdf3702"),
+    "zellij": ("0.46.1", "https://github.com/zellij-org/zellij/releases/download/v0.46.1/zellij-x86_64-unknown-linux-musl.tar.gz",
+               "1633211357c236053b51d1ae6415c23f7ff71aaae8e087315e499ceca1b17fa4"),
+    "kubectl": ("1.37.4", "https://dl.k8s.io/release/v1.37.4/bin/linux/amd64/kubectl",
+                "dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8"),
+    "helm": ("4.3.3", "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz",
+             "6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656"),
+    "k9s": ("0.60.0", "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Linux_amd64.tar.gz",
+            "5a85507b091a02d5891c90c2265d94f3ceb87b37bd9104f463fb919e7d71c53d"),
+    "ktop": ("0.8.0", "https://github.com/vladimirvivien/ktop/releases/download/v0.8.0/ktop_v0.8.0_linux_amd64.tar.gz",
+             "761211c9a3e32acec656685d59fb2c87cf375135a9355784f3cc16701b251ea9"),
+    "bw": ("2026.11.2", "https://github.com/bitwarden/clients/releases/download/cli-v2026.11.2/bw-bit-linux-2026.11.2.zip",
+           "977bd4e52e0164285cd0567fc1767d5ce768eb325ca3cf6fde07ae0782f480c1"),
+    "rclone": ("1.76.1", "https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-linux-amd64.zip",
+               "76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31"),
 }
 
 # --- Vendor routes (tasks/vendor_apps.py) -----------------------------------------
@@ -175,32 +179,32 @@ VENDOR_DEBS = {
     # Mail + calendar with Google sign-in through GNOME Online Accounts (owner request 2026-11-23).
     # GTK 4 / libadwaita, GPL-3.0. The .deb also brings its own signed apt repo
     # (c9dev.github.io/penguin-mail, key FE3C3B6E699AF939DC4670DCF3A853035C3E2B8E = the published one).
-    "penguin-mail": ("penguin-mail", "1.0.12",
-                     "https://github.com/c9dev/penguin-mail/releases/download/v1.0.12/penguin-mail_1.0.12_amd64.deb",
-                     "395589a2982f1b99498fbab791f70a4bf34e5c19ca2727cc78e63ebf5b6672ce", "penguin-mail"),
+    "penguin-mail": ("penguin-mail", "1.1.1",
+                     "https://github.com/c9dev/penguin-mail/releases/download/v1.1.1/penguin-mail_1.1.1_amd64.deb",
+                     "fae33a3c5c536033f17ae3b1d8c63d1c89bce531ab20c09b2191316800086891", "penguin-mail"),
     "obsidian": ("obsidian", "1.15.1",
                  "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/obsidian_1.15.1_amd64.deb",
                  "f77b6dfc8c040214f2febad2b1b9b051b6a838a47b0f4fb90a31cfcb79b8fcec", "obsidian"),
-    "bitwarden": ("bitwarden", "2026.10.4",
-                  "https://github.com/bitwarden/clients/releases/download/desktop-v2026.10.4/Bitwarden-2026.10.4-amd64.deb",
-                  "a45a34a20a9d5becbb1c710851717583ad578597d10fbd2bd57fe597f7625f41", "bitwarden"),
+    "bitwarden": ("bitwarden", "2026.11.1",
+                  "https://github.com/bitwarden/clients/releases/download/desktop-v2026.11.1/bit-Bitwarden-2026.11.1-amd64.deb",
+                  "a77faef16477aa9b8cb50df774ee5ac88db9139d02ef4d75eb09a410903bdce5", "bitwarden"),
     "quarto": ("quarto", "1.11.9",
                "https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-amd64.deb",
                "64078d1623d9ab89da766591f3410a0756f3737a37efb0897c7e84b863bf092a", "quarto"),
-    "positron": ("positron", "2026.11.1+4-1794024154",
-                 "https://cdn.posit.co/positron/releases/deb/x86_64/Positron-2026.11.1-4-x64.deb",
-                 "3569815ed54083add81a7856f81b33a2d64b3c8e349e2b0cff8154d8fbf29106", "positron"),
+    "positron": ("positron", "2026.12.0+353-1796866354",
+                 "https://cdn.posit.co/positron/releases/deb/x86_64/Positron-2026.12.0-353-x64.deb",
+                 "6a5e8d815d55ef440a5e0e20b972a48d5378fcd22acfeccd724b610b97d6878b", "positron"),
     "zoom": ("zoom", "7.2.5.6661", "https://cdn.zoom.us/prod/7.2.5.6661/zoom_amd64.deb",
              "5cd7b9f1e6dc7226a44193df23d0664790496e8267f26152b0cbbd5888025444", "zoom"),
     "slack": ("slack-desktop", "4.53.287",
               "https://downloads.slack-edge.com/desktop-releases/linux/x64/4.53.287/slack-desktop-4.53.287-amd64.deb",
               "c2057f221e41275b7eadc5b658edc00289466b6fb55c912c5894831f6900f969", "slack"),
-    "discord": ("discord", "1.0.169", "https://dl.discordapp.net/apps/linux/1.0.169/discord-1.0.169.deb",
-                "64d39ef66390149c09ec7d20759a2e4aa0b93efc071d073e3e72155eb86639df", "discord"),
+    "discord": ("discord", "1.0.174", "https://dl.discordapp.net/apps/linux/1.0.174/discord-1.0.174.deb",
+                "be1690ce059aad06d765b3bbef77d45697e028a99cb0f77fbffce431cb129e90", "discord"),
     # 1-1: the owner's own RDP client (norandom/1-1); pre-release, Tauri on system WebKitGTK.
-    "1-1": ("1-1", "0.1.0-beta.1",
-            "https://github.com/norandom/1-1/releases/download/v0.1.0-beta.1/1-1_0.1.0-beta.1_amd64.deb",
-            "31997e17b572d405caba1daf43e06ebb42746db64770f8cf26525b8ba92dfbd8", "rdp-client"),
+    "1-1": ("1-1", "0.2.0-beta.2",
+            "https://github.com/norandom/1-1/releases/download/v0.2.0-beta.2/1-1_0.2.0-beta.2_amd64.deb",
+            "9be60717c1a3114a11fda8727f6fb7fab6fa09590d0e34436200399763a8a805", "rdp-client"),
     # Diffcore: semantic diff / review app for large (agent-made) changes (owner request 2026-11-23).
     # Tauri on the system WebKitGTK, no maintainer scripts. The repo has no license file.
     "diffcore": ("diffcore", "0.5.16",
@@ -213,30 +217,31 @@ VENDOR_DEBS = {
                 "bd0dea355e526855ec6c419dd557fe77fc7244132c16346fa8ab3bcd4e094f7b", "mindwtr"),
     # Fedistar: multi-column Fediverse client (owner request 2026-11-23; their Akkoma instance).
     # Tauri on the system WebKitGTK, GPL-3.0, no maintainer scripts.
-    "fedistar": ("fedistar", "1.13.3", "https://github.com/h3poteto/fedistar/releases/download/v1.13.3/fedistar_1.13.3_amd64.deb",
-                 "66afefafc7c19d6a9d26ac946c5cf502d99c48f22fac39799c2c0549bc5f1e6f", "fedistar"),
+    "fedistar": ("fedistar", "1.13.4", "https://github.com/h3poteto/fedistar/releases/download/v1.13.4/fedistar_1.13.4_amd64.deb",
+                 "fb2c888cad5397f036ad91709ae43a77ca0ca68825f39a5bb14e417b2cfeb514", "fedistar"),
     # snitch: the owner's application firewall (norandom/snitch, MIT): BPF LSM daemon snitchd +
     # tray. Static binaries, no maintainer scripts; its units and autostart entry are only
     # unpacked, never enabled, so installing it changes no network behaviour.
+    # 1.3.0 ships /etc/default/grub.d and fails the package guard.
     "snitch": ("snitch", "1.1.0", "https://github.com/norandom/snitch/releases/download/v1.1.0/snitch_1.1.0_amd64.deb",
                "02e73ee28f7e87ed4b1cd1f9fe6cafa24a501163e8108a5a1063a8138dabcdc7", "snitch"),
     # witr: "why is this running" - traces a process, port or file to what started it, CLI + TUI
     # (owner request 2026-11-23). Apache-2.0, one static binary + man page, no maintainer scripts.
-    "witr": ("witr", "0.3.4", "https://github.com/pranshuparmar/witr/releases/download/v0.3.4/witr-0.3.4-linux-amd64.deb",
-             "fa72d5fc255c992c18eb42dabf314eb26ed7590eb39be2c9cd37bb3e2c1cf61c", "witr"),
-    "rclone-ui": ("rclone-ui", "3.7.5", "https://github.com/rclone-ui/rclone-ui/releases/download/v3.7.5/Rclone.UI_amd64.deb",
-                  "9abf7db50839350fe336710574232197b87be9204036f94390de458b59ab9faf", "Rclone UI"),
+    "witr": ("witr", "0.4.0", "https://github.com/pranshuparmar/witr/releases/download/v0.4.0/witr-0.4.0-linux-amd64.deb",
+             "de6a236a2041d18c6b6576eca99ecb6b4497c467300d96e1b4d6b35904feafd7", "witr"),
+    "rclone-ui": ("rcui", "4.0.0-1", "https://github.com/rclone/rclone-ui/releases/download/v4.0.0/Rclone-UI-linux-amd64.deb",
+                  "74c0537e7d2c9e02f42cfeeae77935f63f058e8110ee860def1193318453a7f1", "rcui"),
 }
 # Pinned user-level tarballs (~/.local/opt/<id>-<version>): id -> (version, url, sha256, executable).
 VENDOR_TARBALLS = {
-    "zed": ("1.28.1", "https://github.com/zed-industries/zed/releases/download/v1.28.1/zed-linux-x86_64.tar.gz",
-            "9c3fc4cbe533e72c8d0e864a62be2b88d69cc44b9f52cd25d4c21d054dda3742", "zed"),
-    "zen": ("1.24.2b", "https://github.com/zen-browser/desktop/releases/download/1.24.2b/zen.linux-x86_64.tar.xz",
-            "bcf7e43160ecfe5f29953ed2a984e7a8028a58f2ec0e3114d36bb904d5f5ce80", "zen"),
+    "zed": ("1.32.0", "https://github.com/zed-industries/zed/releases/download/v1.32.0/zed-linux-x86_64.tar.gz",
+            "ce164b3f1f92cc947379c6c1dad359d0d7ac05fe1439a5ef387f4ddbc2a8221c", "zed"),
+    "zen": ("1.26b", "https://github.com/zen-browser/desktop/releases/download/1.26b/zen.linux-x86_64.tar.xz",
+            "2996c430c1d3e69cc0e18d562d42beaf10749a6b44c8f9104e145cee1e7f951d", "zen"),
     # Telegram Desktop, the official build (not in Ubuntu 26.04; owner request 2026-11-23).
     # Its own updater keeps it current in place, so the pin only matters for the first install.
-    "telegram": ("7.4.4", "https://github.com/telegramdesktop/tdesktop/releases/download/v7.4.4/td-setup-linux-x64-7.4.4.tar.xz",
-                 "607d77344a332268df1ab0c3c9b5adb70a6204e5f78cb668ab3fa58245c0888e", "telegram"),
+    "telegram": ("7.5.2", "https://github.com/telegramdesktop/tdesktop/releases/download/v7.5.2/td-setup-linux-x64-7.5.2.tar.xz",
+                 "c7a750dab53ae250e778d7b9ed2980fc81c78b5e5330ba1343c121e98fc0406b", "telegram"),
     # Mendeley Reference Manager (owner request 2026-11-23; replaces the frozen Mendeley Desktop).
     # Electron AppImage, unpacked; it can't update itself that way, so bump the pin by hand.
     # Mendeley publishes no checksum: the sha256 is of the official file fetched 2026-11-23.
@@ -251,8 +256,8 @@ VENDOR_TARBALLS = {
 SYSTEM_BINARIES = {
     # Traceroute TUI (owner request 2026-11-23): per-hop stats, ASN/geo, ECMP, MPLS. Raw sockets,
     # so cap_net_raw like Ubuntu's trippy. nixos-26.05 has only 0.23.0. Apache-2.0, static musl.
-    "ttl": ("0.26.0", "https://github.com/lance0/ttl/releases/download/v0.26.0/ttl-x86_64-unknown-linux-musl.tar.gz",
-            "3c8dcd373f8555d41010b7a376a201c55a4d009c62720722f944ad2e1431a587", "cap_net_raw=ep"),
+    "ttl": ("0.27.2", "https://github.com/lance0/ttl/releases/download/v0.27.2/ttl-x86_64-unknown-linux-musl.tar.gz",
+            "72dc5538adf92582b7dc5aadfd2a34f823918530aff1fda9f33c8002e8c8ea64", "cap_net_raw=ep"),
 }
 _VENDOR_OWNER = "tasks/vendor_apps.py"
 
@@ -314,7 +319,7 @@ OTHER = {
     "fedistar": ("vendor", _VENDOR_OWNER, "fedistar", _DEB + " (h3poteto/fedistar; Mastodon/Pleroma/Akkoma client)"),
     "snitch": ("vendor", _VENDOR_OWNER, "snitch", _DEB + " (owner's own application firewall, norandom/snitch; daemon not enabled)"),
     "witr": ("vendor", _VENDOR_OWNER, "witr", _DEB + " (pranshuparmar/witr; sha256 also in its SHA256SUMS)"),
-    "rclone-ui": ("vendor", _VENDOR_OWNER, "Rclone UI", _DEB + " (Tauri, system WebKitGTK; point it at Nix rclone)"),
+    "rclone-ui": ("vendor", _VENDOR_OWNER, "rcui", _DEB + " (GTK 4, system WebKitGTK; point it at Nix rclone)"),
     # Its postinst builds and insmods the SEP sampling drivers and installs a boot script
     # (kernel boundary); VTune 2026.6 HW sampling also does not support this i9-9980HK.
     "intel-oneapi-vtune": ("blocked", "application-suite", None,
@@ -354,8 +359,10 @@ def catalog(nix_attrs=DEFAULT_TOOLS) -> dict[str, tuple[str, str, str | None, st
     return entries
 
 
-def native_packages() -> tuple[str, ...]:
-    return tuple(pkg for pkg, _ in NATIVE.values()) + GSTREAMER + KDEPIM_ADDONS
+def native_packages(*, i386: bool = False) -> tuple[str, ...]:
+    # The guard skips recommends. Include both Wine loaders where multiarch is enabled.
+    loaders = ("wine64", "wine32:i386") if i386 else ("wine64",)
+    return tuple(pkg for pkg, _ in NATIVE.values()) + GSTREAMER + KDEPIM_ADDONS + loaders
 
 
 def _dpkg_version(package: str) -> str | None:

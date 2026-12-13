@@ -102,13 +102,13 @@ git clone https://github.com/norandom/intel-macbook-pro-linux.git ~/Source/t2-ma
 cd ~/Source/t2-mac-kde
 sh bootstrap.sh                                               # uv + pinned pyinfra, no sudo
 
-.venv/bin/pyinfra @local deploy.py --dry --use-sudo-password  # see every change first
-.venv/bin/pyinfra @local deploy.py --use-sudo-password        # apply
+./deploy.sh --dry                                            # preview changes
+./deploy.sh                                                  # apply
 ```
 
 Then log out and choose Hyprland at the login screen, or stay on KDE. Each part also runs on
-its own, for example `.venv/bin/pyinfra @local tasks/speaker_dsp.py --use-sudo-password`. Run
-everything as your normal user; only the system changes ask for your sudo password.
+its own, for example `./deploy.sh tasks/speaker_dsp.py`. Run as your normal user. Live runs
+ask for your sudo password once at startup and proceed without a second confirmation.
 
 ## Make it yours
 

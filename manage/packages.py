@@ -316,6 +316,25 @@ def schedule_batch(name: str, *, packages=(), debs=(), source_lists=(), preseed:
                  commands=["\n".join(script)], _shell_executable="bash", _sudo=True)
 
 
+def _install_checked(argv, plan):
+    from manage import mime_cache
+
+    command = (argv[0], "--yes", *argv[1:])
+    if (any(_LOCAL_DEB.match(item) for item in argv)
+            and any(name.split(":")[0] in mime_cache.VENDORS for name, _ in plan.installs)
+            and mime_cache.trigger_available()):
+        # Only this dpkg invocation sees the helper. Keep the system PATH for
+        # apt, the archive scanner and every other executable.
+        with tempfile.TemporaryDirectory(dir=LOCAL_DEBS) as tmp:
+            updater = Path(tmp) / "update-mime-database"
+            updater.write_bytes(Path(mime_cache.__file__).read_bytes())
+            updater.chmod(0o700)
+            subprocess.run((*command[:2], "-o", f"DPkg::Path={tmp}:{_ENV['PATH']}", *command[2:]),
+                           env=_ENV, check=True)
+    else:
+        subprocess.run(command, env=_ENV, check=True)
+
+
 def _apply_install(request: PackageRequest, *, prevent_service_start: bool = False) -> None:
     """Root side: re-check policy and plan, inspect archives, then install."""
     if os.geteuid() != 0:
@@ -338,7 +357,7 @@ def _apply_install(request: PackageRequest, *, prevent_service_start: bool = Fal
                     for package, version in plan.installs]
         with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 2)) as pool:
             list(pool.map(check_archive, archives))  # first failure raises here
-        subprocess.run((argv[0], "--yes", *argv[1:]), env=_ENV, check=True)
+        _install_checked(argv, plan)
 
 
 if __name__ == "__main__":

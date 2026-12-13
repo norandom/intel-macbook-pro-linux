@@ -1,5 +1,6 @@
 """Guard integration: no test invokes native apt or sudo."""
 from contextlib import nullcontext
+import os
 import subprocess
 import sys
 import tempfile
@@ -103,6 +104,7 @@ with patch('manage.packages.validate_request'), patch('manage.package_policy.ver
     install_packages(PackageRequest(('btop',), 'ubuntu'))
 ''')
             result = subprocess.run([sys.executable, '-m', 'pyinfra', '@local', str(deploy), '--dry'],
+                                    env=dict(os.environ, PYINFRA_YES='0'),
                                     cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('apt install 1 package(s): btop', result.stdout + result.stderr)

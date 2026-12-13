@@ -1,6 +1,6 @@
 """Full workstation deploy, @local only, as the desktop user (sudo for system parts).
 
-    .venv/bin/pyinfra @local deploy.py --use-sudo-password
+    .venv/bin/pyinfra @local deploy.py --same-sudo-password --yes
 
 Each task file also runs on its own, e.g. `.venv/bin/pyinfra @local tasks/fonts.py`.
 """

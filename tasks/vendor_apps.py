@@ -89,16 +89,21 @@ files.put(name="Slack: no cron-added apt repo", dest="/etc/default/slack", mode=
 keep_debs = setting("keep_debs", [])
 if not isinstance(keep_debs, list) or not all(isinstance(k, str) for k in keep_debs):
     raise ValueError("keep_debs must be a list of package names")
-unknown = sorted(set(keep_debs) - {package for package, *_ in VENDOR_DEBS.values()})
+unknown = sorted(set(keep_debs) - {"rclone-ui"} - {package for package, *_ in VENDOR_DEBS.values()})
 if unknown:
     raise ValueError(f"keep_debs: not a pinned vendor .deb: {', '.join(unknown)}")
+# Rclone UI 3 ships "Rclone UI.png", which invalidates GTK's entire hicolor
+# cache. Version 4 ships org.rclone.ui.png and changed its package name to rcui.
+keep_legacy = "rclone-ui" in keep_debs and _dpkg_version("rclone-ui")
 missing_debs = [(package, version, url, sha) for package, version, url, sha, _exe in VENDOR_DEBS.values()
-                if needs_pinned_deb(package, version) and not (package in keep_debs and _dpkg_version(package))]
+                if not (package == "rcui" and keep_legacy)
+                and needs_pinned_deb(package, version) and not (package in keep_debs and _dpkg_version(package))]
 for package in keep_debs:
     if _dpkg_version(package):
         logger.info(f"vendor apps: {package} {_dpkg_version(package)} kept (keep_debs)")
 # Everything missing (repo apps + pinned .debs) in ONE guarded apt transaction.
-schedule_batch("Vendor apps", packages=repo_packages, debs=missing_debs, source_lists=repo_lists, preseed=preseed)
+schedule_batch("Vendor apps", packages=repo_packages, debs=missing_debs, source_lists=repo_lists, preseed=preseed,
+               replaces=("rclone-ui",) if any(p == "rcui" for p, *_ in missing_debs) else ())
 
 # System binaries with a file capability (ttl: raw sockets). Reinstalled when the file's sha256
 # is not the pin's binary; setcap again when the capability is missing.

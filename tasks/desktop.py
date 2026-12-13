@@ -84,7 +84,7 @@ install_packages(PackageRequest(
 def owned_put(src, dest, mode="644", template=False, **data):
     """Write a desktop-owned file unless an unmanaged user file is already there."""
     if host.get_fact(File, path=dest) and not host.get_fact(FindInFile, path=dest, pattern=MARKER):
-        logger.warning(f"desktop: {dest} exists and is not ours; left unchanged")
+        logger.info(f"desktop: keeping user configuration at {dest}")
         return None
     op = files.template if template else files.put
     return op(name=f"Desktop: {dest}", src=src, dest=dest, mode=mode, create_remote_dir=True, **data)
@@ -247,8 +247,8 @@ server.shell(name="Restart polkit to load the hibernate rule", _if=rule.did_chan
 
 # Satty: Greenshot-style screenshot annotation (arrows, boxes, text, blur, crop). Not in
 # Ubuntu; upstream release binary, pinned + sha256, user-level. hypr-screenshot opens it.
-SATTY_VERSION = "0.22.0"
-SATTY_SHA256 = "eb7a028c4a5ce331c2f355add8e2b807a7d697fe4495f7e1965786a4f6bcd5b8"
+SATTY_VERSION = "0.23.0"
+SATTY_SHA256 = "96bb0951186a86544d6815db88d89895a0f90927431b0a54dbc3d2da2785c1c2"
 satty_dir = f"{home}/.local/opt/satty-{SATTY_VERSION}"
 server.shell(
     name=f"Satty {SATTY_VERSION} (screenshot editor, checksum verified)",

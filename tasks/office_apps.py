@@ -27,19 +27,19 @@ XCD_DEST = "/usr/lib/libreoffice/share/registry/t2-mac-kde.xcd"
 
 # ArtCraft suite: name -> (version, sha256 of <name>-<ver>-linux-x86_64.deb = GitHub asset digest).
 ARTCRAFT = {
-    "pdfcraft": ("0.22.0", "a7e0e781e55adc633b68b417ec9860115ccaa2cc636588f183ae03e66a5edcdb"),
-    "designcraft": ("0.20.1", "a4b50ceffd33a13d2d52e01530f6de3236d50ada02a7cf0c8946de3195057b0f"),
-    "gridcraft": ("0.19.1", "3e9b093ee3bed8b1f008ea56c8d60e6a96890e24317be2bbb93e431f3c9d8112"),
-    "lightcraft": ("0.21.1", "c91ef47bec44995d99ce58e6c748af9fa6ab1ff1c11de9e290e0b8231176dad1"),
-    "photocraft": ("0.23.1", "baabdcdbe46df2f72ccf6ecc2e98be00fbc33dbd4c1cd9426362a89a4b95f673"),
-    "wordcraft": ("0.18.1", "9b557161ded7b5973112c8c21f600fe0b0110c1a4d3151184485733c96f87e19"),
-    "deckcraft": ("0.18.1", "59801c24ef5bdaf01a6a465f0e1d5f59aba36ad1e723cb833304b22d98c3f909"),
-    "cadcraft": ("0.20.1", "8e6ad1f487d6cd44dbcb73cd88ef1efb52252a2071094f2c23a468a641a06faa"),
+    "pdfcraft": ("0.23.2", "a3bb94c645d0fa77fc948dacf21199bdd3fd9812f0d506268a97507635e344f8"),
+    "designcraft": ("0.22.0", "f8f15868641670ca866fa065e2d414d50b9d9c452ddea4ac2a892043c242d4c7"),
+    "gridcraft": ("0.20.0", "d1ef4643993a770c53bb9b884550dd991c79ba7e8f41174750b8769c6c062958"),
+    "lightcraft": ("0.22.0", "e386b65f7a064eee76441aa1894fe41e5f840e783d3a0c7ed6b5c9638bbb7b85"),
+    "photocraft": ("0.24.6", "56588294050866c4918ef84c8b50f19002ee9f34f5e8e85d787da04f6b72e1c2"),
+    "wordcraft": ("0.21.0", "139cc656e75fb1a4c945dece297877d0c24c09138f58e58a0431965ff4b7b356"),
+    "deckcraft": ("0.20.0", "523211d540a89bf9e9750ed08dfe5b00a35a7c33e8b0fba3175d542601be58b7"),
+    "cadcraft": ("0.21.0", "642805540e9ba9bc92aea901e7020c0f30e0843752327f41af160c5dc79b1eba"),
 }
 
 # OpenIDEA (Apache-2.0): releases are near-daily; bump these two lines by hand.
-OPENIDEA_VERSION = "0.1.45"
-OPENIDEA_SHA256 = "3583af406fdd008d5c47bc555068a0d541eb9f1e131f2e527b3a5f8b2d4bc003"
+OPENIDEA_VERSION = "0.1.59"
+OPENIDEA_SHA256 = "da78cdef462fb33e62c8e62fbb3790e9854174b57972f11e2c4e8e51ee21d80f"
 
 
 def debs() -> dict[str, tuple[str, str, str]]:

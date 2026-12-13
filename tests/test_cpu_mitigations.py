@@ -24,7 +24,7 @@ class CpuMitigationsTests(unittest.TestCase):
 
     def _run(self, dropin: bool, main_has: bool, cfg_has: bool) -> str:
         import tempfile, os
-        d = tempfile.mkdtemp()
+        d = self.enterContext(tempfile.TemporaryDirectory())
         paths = {cm.BACKUP: f"{d}/backup", cm.DROPIN: f"{d}/dropin", "/etc/default/grub": f"{d}/grub",
                  cm.GRUB_CFG: f"{d}/grub.cfg"}  # longest first: grub.cfg is a prefix of the backup path
         cmd = cm.regenerate_commands()[0]
@@ -32,9 +32,9 @@ class CpuMitigationsTests(unittest.TestCase):
             cmd = cmd.replace(real, fake)
         cmd = cmd.replace("update-grub", "echo REGENERATED")
         if dropin:
-            open(paths[cm.DROPIN], "w").write(cm.dropin())
-        open(paths["/etc/default/grub"], "w").write("GRUB_CMDLINE_LINUX_DEFAULT='quiet" + (" mitigations=off" if main_has else "") + "'\n")
-        open(paths[cm.GRUB_CFG], "w").write("linux /vmlinuz root=x ro quiet" + (" mitigations=off" if cfg_has else "") + "\n")
+            Path(paths[cm.DROPIN]).write_text(cm.dropin())
+        Path(paths["/etc/default/grub"]).write_text("GRUB_CMDLINE_LINUX_DEFAULT='quiet" + (" mitigations=off" if main_has else "") + "'\n")
+        Path(paths[cm.GRUB_CFG]).write_text("linux /vmlinuz root=x ro quiet" + (" mitigations=off" if cfg_has else "") + "\n")
         out = subprocess.run(["sh", "-c", cmd], capture_output=True, text=True, check=True).stdout
         if "REGENERATED" in out:
             self.assertTrue(os.path.exists(paths[cm.BACKUP]))
