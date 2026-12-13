@@ -46,6 +46,19 @@ if os.path.exists(rp.TURBO_SYSFS):
 else:
     logger.warning(f"resource-policy: {rp.TURBO_SYSFS} absent; boot rule staged, turbo not verified")
 
+# The boot rule alone did not last: after a suspend the firmware had turbo on again (2026-12-08,
+# cores at 95-100 C under 10 % load). The sleep targets pull this unit in on the way back.
+turbo_resume = files.put(
+    name="Unit: turbo off again after sleep",
+    src=str(HERE / "t2-no-turbo-resume.service"),
+    dest="/etc/systemd/system/t2-no-turbo-resume.service",
+    user="root", group="root", mode="644",
+    _sudo=True,
+)
+systemd.daemon_reload(name="systemd: reload for t2-no-turbo-resume", _if=turbo_resume.did_change, _sudo=True)
+systemd.service(name="t2-no-turbo-resume enabled (runs at resume only)", service="t2-no-turbo-resume.service",
+                enabled=True, running=None, _sudo=True)
+
 files.directory(name="~/.config/t2-mac-kde", path=f"{home}/.config/t2-mac-kde", mode="755")
 files.put(
     name=f"turbo-on/off/status alias fragment ({rp.TURBO_FRAGMENT})",

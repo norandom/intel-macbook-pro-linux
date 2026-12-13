@@ -34,10 +34,15 @@ class FanCurveTests(unittest.TestCase):
         self.state.mkdir()
         self.control = fc.Controller(self.hw, self.param, self.state)
 
+    def settle(self, sensor, celsius):
+        """Hold a reading for a full averaging window."""
+        sensor.write_text(str(celsius * 1000))
+        for _ in range(fc.WINDOW):
+            self.control.step()
+
     def test_full_cooling_before_ninety_and_gpu_is_considered(self):
         self.control.start()
-        (self.gpu / 'temp1_input').write_text('85000')
-        self.control.step()
+        self.settle(self.gpu / 'temp1_input', 85)
         self.assertEqual((self.smc / 'fan1_target').read_text(), '5600\n')
         self.assertEqual((self.smc / 'fan2_target').read_text(), '5200\n')
         self.control.restore()
@@ -48,14 +53,11 @@ class FanCurveTests(unittest.TestCase):
         self.control.start()
         self.control.step()
         self.assertEqual((self.smc / 'fan1_target').read_text(), '2000')
-        (self.cpu / 'temp1_input').write_text('75000')
-        self.control.step()
+        self.settle(self.cpu / 'temp1_input', 75)
         self.assertEqual((self.smc / 'fan1_target').read_text(), '3080\n')
-        (self.cpu / 'temp1_input').write_text('67000')
-        self.control.step()
+        self.settle(self.cpu / 'temp1_input', 67)
         self.assertNotEqual((self.smc / 'fan1_target').read_text(), '0\n')
-        (self.cpu / 'temp1_input').write_text('65000')
-        self.control.step()
+        self.settle(self.cpu / 'temp1_input', 65)
         self.assertEqual((self.smc / 'fan1_target').read_text(), '0\n')
 
     def test_firmware_quiet_band_and_stepped_ramp_with_hysteresis(self):
@@ -68,16 +70,47 @@ class FanCurveTests(unittest.TestCase):
         for temp, rpm in ((70, 2240), (74, 2240), (75, 3080), (74, 3080),
                           (73, 2240), (85, 5600), (84, 5600), (83, 4200),
                           (76, 3080), (66, 2240), (65, 0)):
-            (self.cpu / 'temp1_input').write_text(str(temp * 1000))
-            self.control.step()
+            self.settle(self.cpu / 'temp1_input', temp)
             self.assertEqual(int((self.smc / 'fan1_target').read_text()), rpm)
+
+    def test_one_second_spikes_do_not_move_the_fans(self):
+        # Seen live 2026-12-08: 57 -> 96 -> 57 C at 10 % load sent the fans from idle to maximum.
+        self.control.start()
+        self.settle(self.cpu / 'temp1_input', 57)
+        for _ in range(5):
+            (self.cpu / 'temp1_input').write_text('96000')
+            self.control.step()
+            self.settle(self.cpu / 'temp1_input', 57)
+            self.assertFalse(self.control.manual)
+        self.assertEqual((self.smc / 'fan1_target').read_text(), '2000')
+
+    def test_takeover_floor_fades_to_the_curve(self):
+        # Seen live: the firmware was at maximum at takeover; the floor then held maximum at 57 C.
+        (self.smc / 'fan1_target').write_text('5600')
+        self.control.start()
+        (self.cpu / 'temp1_input').write_text('72000')
+        targets = []
+        for _ in range(60):
+            self.control.step()
+            targets.append(int((self.smc / 'fan1_target').read_text()))
+        self.assertEqual(targets[0], 5600)
+        self.assertEqual(targets, sorted(targets, reverse=True))
+        self.assertTrue(all(a - b <= fc.FLOOR_DECAY for a, b in zip(targets, targets[1:])))
+        self.assertEqual(targets[-1], 2240)
+
+    def test_renumbered_sensor_is_found_again(self):
+        # 2026-12-08 08:20: hwmon4/temp3_input vanished at suspend and the controller died.
+        self.control.start()
+        self.settle(self.cpu / 'temp1_input', 80)
+        self.cpu.rename(self.hw / 'hwmon7')
+        self.control.step()
+        self.assertEqual(int((self.smc / 'fan1_target').read_text()), 4200)
 
     def test_missing_sensor_fails_and_separate_cleanup_restores(self):
         self.control.start()
-        (self.cpu / 'temp1_input').write_text('80000')
-        self.control.step()
+        self.settle(self.cpu / 'temp1_input', 80)
         (self.cpu / 'temp1_input').unlink()
-        with self.assertRaises(OSError):
+        with self.assertRaises(RuntimeError):
             self.control.step()
         fc.Controller(self.hw, self.param, self.state).restore()
         self.assertEqual(self.param.read_text(), 'N\n')

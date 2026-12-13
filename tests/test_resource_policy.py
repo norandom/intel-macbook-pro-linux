@@ -15,6 +15,15 @@ class TurboTests(unittest.TestCase):
         self.assertEqual((FILES / "no-turbo.conf").read_text(),
                          "w /sys/devices/system/cpu/intel_pstate/no_turbo - - - - 1\n")
 
+    def test_turbo_goes_off_again_after_every_kind_of_sleep(self):
+        unit = (FILES / "t2-no-turbo-resume.service").read_text()
+        targets = "suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target"
+        self.assertIn(f"After={targets}\n", unit)      # after the target = after waking up
+        self.assertIn(f"WantedBy={targets}\n", unit)
+        self.assertIn("ExecStart=/usr/bin/systemd-tmpfiles --create /etc/tmpfiles.d/no-turbo.conf\n", unit)
+        task = (ROOT / "tasks/resource_policy.py").read_text()
+        self.assertIn('service="t2-no-turbo-resume.service",\n                enabled=True, running=None', task)
+
     def test_alias_fragment_exact_and_side_effect_free(self):
         lines = (FILES / "turbo.bash").read_text().splitlines()
         self.assertEqual(lines, [

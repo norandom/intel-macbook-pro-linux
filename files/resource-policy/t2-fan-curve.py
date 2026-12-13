@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Earlier cooling via macsmc sysfs; systemd owns lifetime and emergency cleanup."""
+from collections import deque
 import logging
 import os
 from pathlib import Path
@@ -14,6 +15,13 @@ RUNTIME = Path('/run/t2-fan-curve')
 CURVE = ((70, .40), (75, .55), (80, .75), (85, 1.0))
 RELEASE_TEMPERATURE = 65
 STEP_HYSTERESIS = 2
+# The curve follows the mean of the last WINDOW one-second readings. A single core jumps 30 C
+# for a second under a short burst (57 -> 96 -> 57 at 10 % load with turbo on); followed raw, each
+# such reading sent the fans to maximum. Sustained load still reaches full fans within WINDOW s.
+WINDOW = 8
+# The firmware's request at takeover is a floor that fades by this much per second, so cooling
+# never drops abruptly, but a floor taken at maximum does not hold the fans there for minutes.
+FLOOR_DECAY = 100
 # At boot the unit can start before macsmc_hwmon has registered its hwmon device (the module
 # parameter, the unit's condition, exists first); wait for it instead of failing the start.
 DEVICE_WAIT = 10
@@ -47,6 +55,7 @@ class Controller:
         self.level = 0
         self.floors = {}
         self.sensors = []
+        self.recent = deque(maxlen=WINDOW)
         deadline = time.monotonic() + wait
         while True:
             matches = [p for p in hwmon.glob('hwmon*') if _name(p) == 'macsmc_hwmon']
@@ -66,18 +75,7 @@ class Controller:
             self.restore()  # Retry our interrupted cleanup before taking control again.
         if self.parameter.read_text().strip() != 'N':
             raise RuntimeError('Manual fan control already enabled by another controller')
-        cpu_sensors = []
-        for device in self.hwmon.glob('hwmon*'):
-            name = (device / 'name').read_text().strip()
-            if name == 'coretemp':
-                cpu_sensors.extend(sorted(device.glob('temp*_input')))
-            elif name == 'amdgpu':
-                for label in device.glob('temp*_label'):
-                    if label.read_text().strip() in ('edge', 'junction'):
-                        self.sensors.append(label.with_name(label.name.replace('_label', '_input')))
-        if not cpu_sensors:
-            raise RuntimeError('No Intel CPU temperature sensors found')
-        self.sensors.extend(cpu_sensors)
+        self.discover()
         self.temperature()  # Validate monitoring before changing control ownership.
         self.bounds = {}
         for target in self.fans:
@@ -90,14 +88,34 @@ class Controller:
         self.marker.write_text('N\n')
         write(self.parameter, 'Y')
 
+    def discover(self):
+        cpu_sensors, gpu_sensors = [], []
+        for device in self.hwmon.glob('hwmon*'):
+            name = _name(device)
+            if name == 'coretemp':
+                cpu_sensors.extend(sorted(device.glob('temp*_input')))
+            elif name == 'amdgpu':
+                for label in device.glob('temp*_label'):
+                    if label.read_text().strip() in ('edge', 'junction'):
+                        gpu_sensors.append(label.with_name(label.name.replace('_label', '_input')))
+        if not cpu_sensors:
+            raise RuntimeError('No Intel CPU temperature sensors found')
+        self.sensors = gpu_sensors + cpu_sensors
+
     def temperature(self):
-        values = [int(p.read_text()) / 1000 for p in self.sensors]
+        try:
+            values = [int(p.read_text()) / 1000 for p in self.sensors]
+        except OSError:
+            # hwmon devices are renumbered or re-registered (suspend, GPU switch): look again once.
+            self.discover()
+            values = [int(p.read_text()) / 1000 for p in self.sensors]
         if not values or any(not 0 < value <= 130 for value in values):
             raise RuntimeError('Missing or invalid CPU/GPU temperature')
         return max(values)
 
     def step(self):
-        temperature = self.temperature()
+        self.recent.append(self.temperature())
+        temperature = sum(self.recent) / len(self.recent)
         if not self.manual and temperature < CURVE[0][0]:
             return temperature
         if self.manual and temperature <= RELEASE_TEMPERATURE:
@@ -111,6 +129,8 @@ class Controller:
             self.floors = {p: int(p.read_text()) for p in self.fans}
             self.manual = True
             self.level = 0
+        else:
+            self.floors = {p: floor - FLOOR_DECAY for p, floor in self.floors.items()}
         while self.level + 1 < len(CURVE) and temperature >= CURVE[self.level + 1][0]:
             self.level += 1
         while self.level > 0 and temperature <= CURVE[self.level][0] - STEP_HYSTERESIS:

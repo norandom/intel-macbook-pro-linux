@@ -4,11 +4,14 @@ Most of this comes from `tasks/resource_policy.py`; the GPU modes from `tasks/de
 
 ## Turbo boost
 
-Turbo is off after every boot (`/etc/tmpfiles.d/no-turbo.conf` writes `no_turbo=1`). The i9
-runs cooler, quieter and longer on battery that way, and most desktop work doesn't need it.
+Turbo is off after every boot (`/etc/tmpfiles.d/no-turbo.conf` writes `no_turbo=1`) and again
+after every wake-up from suspend or hibernate (`t2-no-turbo-resume.service`; the firmware
+switches it back on while the Mac sleeps). The i9 runs cooler, quieter and longer on battery
+that way, and most desktop work doesn't need it. With turbo on, a single busy core reaches
+95–100°C within a second.
 
 ```sh
-turbo-on       # until the next boot (asks for sudo)
+turbo-on       # until the next boot or sleep (asks for sudo)
 turbo-off
 turbo-status   # 1 = turbo off, 0 = on
 ```
@@ -91,8 +94,10 @@ avoids.
 The default `fan_curve = true` leaves firmware cooling in charge at everyday temperatures
 (including 55–65°C). At 70°C the controller takes over with discrete steps: 40% of
 maximum, 55% at 75°C, 75% at 80°C, and full speed at 85°C. It does not interpolate.
-It monitors the hottest CPU/GPU sensor, respects hardware minimums and the firmware
-target at takeover, and uses 2°C hysteresis when stepping down. At 65°C it returns
+It follows the hottest CPU/GPU sensor averaged over 8 seconds, so a one-second spike on one
+core doesn't move the fans while sustained load still gets full speed within seconds. It
+respects hardware minimums and uses 2°C hysteresis when stepping down. The firmware's target
+at takeover is a floor that fades by 100 rpm per second. At 65°C it returns
 to firmware control. 90°C is a cooling target, not a guaranteed temperature cap.
 Set `fan_curve = false` to restore firmware cooling throughout. Deployment restarts
 the service when the curve changes.
@@ -107,7 +112,7 @@ capture stays.
 
 | You want | Change |
 |---|---|
-| Turbo on at boot | drop the no-turbo block from `tasks/resource_policy.py`, then `sudo rm /etc/tmpfiles.d/no-turbo.conf` |
+| Turbo on at boot | drop the no-turbo block from `tasks/resource_policy.py`, then `sudo rm /etc/tmpfiles.d/no-turbo.conf` and `sudo systemctl disable t2-no-turbo-resume.service` |
 | Different zram size | `files/resource-policy/zram-generator.conf` |
 | Different earlyoom thresholds or avoid list | `manage/resource_policy.py` |
 | Charge limit, power tuning, crash upload | config keys, see [configuration.md](configuration.md#power-and-privacy) |
